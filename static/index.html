@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guild Glory — CDX Web</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">⚡ <span id="brand">CDX</span> Web Console</div>
+    <div class="status-bar">
+      <span id="status-badge" class="badge">—</span>
+      <span id="backend-info" class="badge alt"></span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="overview">Overview</button>
+    <button class="tab" data-tab="license">License</button>
+    <button class="tab" data-tab="accounts">Accounts</button>
+    <button class="tab" data-tab="matches">Matches</button>
+    <button class="tab" data-tab="guestgen">Guest Gen</button>
+    <button class="tab" data-tab="proxies">Proxies</button>
+    <button class="tab" data-tab="settings">Settings</button>
+    <button class="tab" data-tab="console">Console</button>
+  </nav>
+
+  <main>
+    <!-- Overview -->
+    <section id="tab-overview" class="panel active">
+      <h2>Overview</h2>
+      <div class="grid">
+        <div class="card"><div class="card-label">License</div><div class="card-value" id="ov-licensed">—</div></div>
+        <div class="card"><div class="card-label">Accounts</div><div class="card-value" id="ov-accounts">—</div></div>
+        <div class="card"><div class="card-label">Matches</div><div class="card-value" id="ov-matches">—</div></div>
+        <div class="card"><div class="card-label">Guest Gen</div><div class="card-value" id="ov-guestgen">—</div></div>
+        <div class="card"><div class="card-label">Proxies</div><div class="card-value" id="ov-proxies">—</div></div>
+        <div class="card"><div class="card-label">Backend</div><div class="card-value" id="ov-backend">—</div></div>
+      </div>
+      <button class="btn" onclick="refreshAll()">Refresh Status</button>
+    </section>
+
+    <!-- License -->
+    <section id="tab-license" class="panel">
+      <h2>License</h2>
+      <div class="panel-body">
+        <div class="row"><label>Current License</label><span id="lic-status" class="badge">—</span></div>
+        <div class="row"><label>Key Code</label><span id="lic-key">—</span></div>
+        <hr>
+        <div class="row">
+          <label>Activate with key</label>
+          <div class="form-row">
+            <input type="text" id="lic-key-input" placeholder="Enter key" value="CDX">
+            <button class="btn" onclick="activateLicense()">Activate</button>
+          </div>
+        </div>
+        <div class="row">
+          <label>Verify credit</label>
+          <div class="form-row">
+            <input type="text" id="lic-verify-input" placeholder="Name" value="MR. CDX">
+            <button class="btn" onclick="verifyCredit()">Verify</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Accounts -->
+    <section id="tab-accounts" class="panel">
+      <h2>Accounts</h2>
+      <div class="panel-body">
+        <div class="row"><label>Status</label><span id="acc-status" class="badge">—</span></div>
+        <div class="row"><label>Count</label><span id="acc-count">0</span></div>
+        <hr>
+        <div class="row">
+          <label>Accounts JSON (one per line: uid:password)</label>
+          <textarea id="acc-json" rows="6" placeholder='[{"uid":"1","password":"pass"}]'></textarea>
+        </div>
+        <div class="form-row">
+          <button class="btn" onclick="loadAccounts()">Load</button>
+          <button class="btn primary" onclick="saveAccounts()">Save Accounts</button>
+        </div>
+        <hr>
+        <div class="row">
+          <label>Delete by filter</label>
+          <div class="form-row">
+            <input type="text" id="acc-filter" placeholder="filter text">
+            <button class="btn danger" onclick="deleteAccounts()">Delete</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Matches -->
+    <section id="tab-matches" class="panel">
+      <h2>Matches</h2>
+      <div class="panel-body">
+        <div class="row"><label>Status</label><span id="m-status" class="badge">—</span></div>
+        <hr>
+        <div class="row">
+          <label>Squad name</label>
+          <input type="text" id="m-squad" placeholder="squad1" value="squad1">
+        </div>
+        <div class="row">
+          <label>Match count</label>
+          <input type="number" id="m-count" value="5" min="1">
+        </div>
+        <div class="row">
+          <label>Mode</label>
+          <select id="m-mode"><option value="auto">auto</option><option value="manual">manual</option></select>
+        </div>
+        <div class="form-row">
+          <button class="btn primary" onclick="startMatches()">Start Matches</button>
+          <button class="btn danger" onclick="stopMatches()">Stop Matches</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Guest Gen -->
+    <section id="tab-guestgen" class="panel">
+      <h2>Guest Generation</h2>
+      <div class="panel-body">
+        <div class="row"><label>Status</label><span id="g-status" class="badge">—</span></div>
+        <hr>
+        <div class="row">
+          <label>Account prefix</label>
+          <input type="text" id="g-prefix" value="CDX" placeholder="CDX">
+        </div>
+        <div class="row">
+          <label>Count</label>
+          <input type="number" id="g-count" value="10" min="1">
+        </div>
+        <div class="row">
+          <label>Rounds</label>
+          <input type="number" id="g-rounds" value="10" min="1">
+        </div>
+        <div class="row">
+          <label>Pool</label>
+          <input type="text" id="g-pool" value="default">
+        </div>
+        <div class="row">
+          <label>Proxy</label>
+          <input type="text" id="g-proxy" placeholder="(none)">
+        </div>
+        <div class="form-row">
+          <button class="btn primary" onclick="startGuestGen()">Start Guest Gen</button>
+          <button class="btn danger" onclick="stopGuestGen()">Stop Guest Gen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Proxies -->
+    <section id="tab-proxies" class="panel">
+      <h2>Proxies</h2>
+      <div class="panel-body">
+        <div class="row"><label>Count</label><span id="p-count">0</span></div>
+        <hr>
+        <div class="row">
+          <label>Proxies JSON (one per line: host:port or full URL)</label>
+          <textarea id="p-json" rows="5" placeholder='[{"url":"http://host:port","active":true}]'></textarea>
+        </div>
+        <div class="form-row">
+          <button class="btn" onclick="loadProxies()">Load</button>
+          <button class="btn primary" onclick="saveProxies()">Save Proxies</button>
+          <button class="btn" onclick="testProxies()">Test Proxies</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section id="tab-settings" class="panel">
+      <h2>Settings</h2>
+      <div class="panel-body">
+        <div class="row">
+          <label>Settings JSON</label>
+          <textarea id="s-json" rows="6">{
+  "mode": "auto",
+  "rounds": 10
+}</textarea>
+        </div>
+        <div class="form-row">
+          <button class="btn primary" onclick="saveSettings()">Update Settings</button>
+          <button class="btn" onclick="loadSettings()">Load</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Console -->
+    <section id="tab-console" class="panel">
+      <h2>Console</h2>
+      <div class="panel-body">
+        <div class="form-row">
+          <button class="btn" onclick="loadLogs()">Refresh Logs</button>
+          <button class="btn danger" onclick="clearConsole()">Clear</button>
+          <button class="btn" onclick="loadSnapshot()">Snapshot</button>
+        </div>
+        <pre id="console-output" class="console"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span id="footer-info">Guild Glory CDX — Python Web Version</span>
+  </footer>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
